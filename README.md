@@ -56,7 +56,11 @@ claude plugin marketplace remove chinese-proofread
 
 ## Example output
 
-The prompt in the image above gives the following output. Chinese words mentioned in the explanation get Hanyu Pinyin with tone marks. The `原文` (original) and `修正` (corrected) lines that compare the two sentences do not.
+Here is the same prompt in a real Claude Code session. The correction appears while Claude is still working on the request.
+
+<img src="docs/images/demo.en.gif" width="880" alt="A Claude Code session in the terminal. The prompt 让这个function跑的更快 is typed and sent. While Claude is still looking through the project, the 中文校对 block appears with the correction 让这个函数跑得更快 and an English explanation. Claude then rewrites the function, checks the result, and ends with a two-line summary.">
+
+This prompt gives the following output. Chinese words mentioned in the explanation get Hanyu Pinyin with tone marks. The `原文` (original) and `修正` (corrected) lines that compare the two sentences do not.
 
 ```
 📝 中文校对

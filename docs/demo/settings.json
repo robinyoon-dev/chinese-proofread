@@ -1,0 +1,10 @@
+{
+  "enabledPlugins": {
+    "chinese-proofread@chinese-proofread": false
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "true"
+  },
+  "promptSuggestionEnabled": false
+}
