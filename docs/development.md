@@ -48,6 +48,7 @@ tests/test_parallel_proofread.py           교정 실행과 결과 표시의 테
 tests/test_history.py                      교정 이력 요약 스크립트의 테스트
 tests/test_zhuyin.py                       병음을 주음부호로 바꾸는 코드의 테스트
 .github/workflows/test.yml                 테스트를 실행하는 GitHub Actions 워크플로
+docs/demo/                                 README의 데모 GIF를 VHS로 녹화하는 스크립트와 설정(record.sh로 실행)
 ```
 
 ## 테스트
