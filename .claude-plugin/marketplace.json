@@ -3,12 +3,12 @@
   "owner": {
     "name": "Yoon Robin"
   },
-  "description": "Claude Code plugin that proofreads Chinese prompts alongside the work · 중국어로 쓴 요청을 작업과 함께 교정하는 Claude Code 플러그인입니다",
+  "description": "Claude Code plugin that proofreads your Chinese prompts while Claude works, with explanations and Pinyin",
   "plugins": [
     {
       "name": "chinese-proofread",
       "source": "./plugins/chinese-proofread",
-      "description": "Proofread Chinese prompts alongside the work · 중국어로 쓴 요청을 작업과 함께 교정합니다"
+      "description": "Proofreads your Chinese prompts while Claude works, with explanations and Pinyin"
     }
   ]
 }

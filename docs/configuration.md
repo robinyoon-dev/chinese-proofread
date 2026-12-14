@@ -1,47 +1,49 @@
-# 설정과 세부 동작
+# Configuration and details
 
-이 문서는 환경 변수 전체와 답변 언어 규칙, 세부 동작, 한계를 설명합니다. 설치 방법과 기본 사용법은 [README](../README.md)에서 설명합니다.
+**English** | [한국어](configuration.ko.md)
 
-## 환경 변수
+This document covers all environment variables, the reply language rules, detailed behavior, and limitations. See the [README](../README.md) for installation and basic use.
 
-환경 변수로 동작을 조정할 수 있습니다. 값은 `~/.claude/settings.json`의 `env`에 추가하며, 추가하거나 바꾼 뒤에는 Claude Code를 다시 시작해야 반영됩니다. 작성 예시는 [README의 설정](../README.md#설정)에 있습니다.
+## Environment variables
 
-| 환경 변수 | 기본값 | 설명 |
+Environment variables adjust the behavior. Add them to `env` in `~/.claude/settings.json`, and restart Claude Code after adding or changing one. The [Settings section of the README](../README.md#settings) has an example.
+
+| Variable | Default | Description |
 |---|---|---|
-| `CHINESE_PROOFREAD_ENABLED` | (없음) | `0`으로 설정하면 교정 기능을 끕니다. 사용 방법은 [특정 프로젝트에서 항상 끄기](#특정-프로젝트에서-항상-끄기)에서 설명합니다. |
-| `CHINESE_PROOFREAD_LANG` | `Korean` | 교정 블록의 설명과 `✅` 줄에 사용할 언어입니다. |
-| `CHINESE_PROOFREAD_CHAT_LANG` | (없음) | 교정 블록 밖에서 Claude가 사용자에게 하는 말에 사용할 언어입니다. 지정하지 않으면 `CHINESE_PROOFREAD_LANG`과 같은 언어를 쓰고, `prompt`로 설정하면 요청을 쓴 언어를 씁니다. 자세한 동작은 [답변 언어](#답변-언어)에서 설명합니다. |
-| `CHINESE_PROOFREAD_LEVEL` | `intermediate` | 학습 수준입니다. 자세한 동작은 [학습 수준](#학습-수준)에서 설명합니다. |
-| `CHINESE_PROOFREAD_REGION` | `mainland` | 교정 기준이 되는 지역입니다. 자세한 동작은 [교정 기준 지역](#교정-기준-지역)에서 설명합니다. |
-| `CHINESE_PROOFREAD_PHONETIC` | `pinyin` | 설명에 붙이는 발음 표기입니다. 자세한 동작은 [발음 표기](#발음-표기)에서 설명합니다. |
-| `CHINESE_PROOFREAD_MIN_HANZI` | `4` | 중국어로 판별하는 데 필요한 최소 한자 수입니다. |
-| `CHINESE_PROOFREAD_MIN_HANZI_MIXED` | `1` | 영문자나 한글이 섞인 입력에 적용하는 최소 한자 수입니다. `CHINESE_PROOFREAD_MIN_HANZI`보다 크게 설정하면 `CHINESE_PROOFREAD_MIN_HANZI` 값을 씁니다. |
-| `CHINESE_PROOFREAD_HANZI_RATIO` | `0` | 한자와 한글을 합한 글자 수에서 한자가 차지해야 하는 최소 비율입니다. `0.5`로 설정하면 한자가 적은 한국어 문장을 교정 대상에서 뺍니다. |
-| `CHINESE_PROOFREAD_HISTORY` | (없음) | `0`으로 설정하면 교정 이력을 기록하지 않습니다. 자세한 내용은 [교정 이력](#교정-이력)에서 설명합니다. |
-| `NO_COLOR` | (없음) | 값이 있으면 교정 블록에 색을 입히지 않습니다. 플러그인 전용이 아니라 여러 프로그램이 함께 따르는 환경 변수입니다. |
+| `CHINESE_PROOFREAD_ENABLED` | (none) | Set to `0` to turn proofreading off. See [Always off in a project](#always-off-in-a-project). |
+| `CHINESE_PROOFREAD_LANG` | `English` | Language of the explanations and the `✅` line in the proofreading block. See [Changing the explanation language](#changing-the-explanation-language). |
+| `CHINESE_PROOFREAD_CHAT_LANG` | (none) | Language of what Claude says to you outside the proofreading block. Unset, it follows `CHINESE_PROOFREAD_LANG`. Set to `prompt`, it uses the language of your prompt. See [Reply language](#reply-language). |
+| `CHINESE_PROOFREAD_LEVEL` | `intermediate` | Learning level. See [Learning level](#learning-level). |
+| `CHINESE_PROOFREAD_REGION` | `mainland` | Regional standard for corrections. See [Regional standard](#regional-standard). |
+| `CHINESE_PROOFREAD_PHONETIC` | `pinyin` | Pronunciation notation in explanations. See [Pronunciation notation](#pronunciation-notation). |
+| `CHINESE_PROOFREAD_MIN_HANZI` | `4` | Minimum number of Chinese characters for an input to count as Chinese. |
+| `CHINESE_PROOFREAD_MIN_HANZI_MIXED` | `1` | Minimum number of Chinese characters for inputs that also contain Latin letters or Hangul. A value larger than `CHINESE_PROOFREAD_MIN_HANZI` falls back to `CHINESE_PROOFREAD_MIN_HANZI`. |
+| `CHINESE_PROOFREAD_HANZI_RATIO` | `0` | Minimum share of Chinese characters among Chinese characters and Hangul combined. Set to `0.5` to skip Korean sentences with few Hanja. |
+| `CHINESE_PROOFREAD_HISTORY` | (none) | Set to `0` to stop recording the proofreading history. See [Proofreading history](#proofreading-history). |
+| `NO_COLOR` | (none) | Any value turns off the colors of the proofreading block. Many programs follow this variable, not only this plugin. |
 
-숫자를 받는 설정에 숫자가 아닌 값을 넣으면 그 설정은 기본값으로 동작합니다.
+A setting that takes a number falls back to its default when given something that is not a number.
 
-`MIN_HANZI`, `MIN_HANZI_MIXED`, `HANZI_RATIO`가 판별에 어떻게 쓰이는지는 [중국어 판별 기준](development.md#중국어-판별-기준)에서 설명합니다.
+[Rules for detecting Chinese](development.md#중국어-판별-기준) (in Korean) explains how `MIN_HANZI`, `MIN_HANZI_MIXED`, and `HANZI_RATIO` are used.
 
-## 답변 언어
+## Reply language
 
-Claude가 쓰는 텍스트는 교정 블록, 대화 응답, 작업 결과물의 세 가지로 나뉘며, 각각 다른 기준으로 언어를 정합니다.
+Claude writes three kinds of text, and each decides its language differently.
 
-| 구분 | 포함하는 내용 | 언어를 정하는 기준 |
+| Kind | Contents | Decided by |
 |---|---|---|
-| 교정 블록 | 교정한 이유의 설명, 단어 교정 줄, `✅` 줄 | `CHINESE_PROOFREAD_LANG` |
-| 대화 응답 | 교정 블록 밖에서 사용자에게 하는 말 (작업 중의 진행 상황, 되묻는 질문, 결과 요약) | `CHINESE_PROOFREAD_CHAT_LANG` |
-| 작업 결과물 | 코드, 코드 주석, 커밋 메시지, 작성을 요청한 파일의 내용 | 요청 내용과 저장소의 관례 |
+| Proofreading block | The explanations of each correction, word correction lines, and the `✅` line | `CHINESE_PROOFREAD_LANG` |
+| Replies | What Claude says to you outside the proofreading block (progress during the work, follow-up questions, and the summary of results) | `CHINESE_PROOFREAD_CHAT_LANG` |
+| Work output | Code, code comments, commit messages, and the contents of files you asked for | Your request and the conventions of the repository |
 
-- 기본값에서는 중국어로 요청해도 대화 응답을 한국어로 씁니다. 작업 결과에는 무엇을 지웠는지, 테스트를 실행했는지처럼 잘못 읽으면 곤란한 내용이 들어가므로, 중국어로 답변을 받으려면 직접 설정하도록 했습니다.
-- Claude가 그래도 최종 답변을 중국어로 쓰면, 플러그인이 지정한 언어로 한 번 다시 쓰게 합니다. 처음 쓴 중국어 답변은 화면에 남고, 그 아래에 `Stop hook error:`로 시작하는 영어 안내문과 다시 쓴 답변이 이어서 나옵니다. `error`는 Claude Code가 붙이는 문구이며 실제 오류가 아닙니다.
-- 요청에 `中文`이나 `汉语`가 있으면 Claude가 중국어로 답해도 다시 쓰지 않습니다.
-- 프롬프트에서 답변 언어를 직접 지정하면 설정보다 그 지정을 따릅니다.
-- 인용하거나 붙여 넣은 중국어만 있는 요청에서는 Claude가 사용자가 직접 쓴 말의 언어로 답합니다. 영어 문장에 중국어 단어를 섞은 요청도 영어로 답할 수 있습니다.
-- 작업 결과물에는 이 설정을 적용하지 않습니다. 예를 들어 `用中文写注释`라고 요청하면, 대화 응답이 한국어여도 주석은 중국어로 씁니다.
+- By default, replies use the explanation language even when you write in Chinese. A report on the work includes things that matter if misread, such as what was deleted or whether the tests ran, so replies in Chinese are something you turn on yourself.
+- If Claude still writes its final answer in Chinese, the plugin has it rewrite the answer once in your language. The first Chinese answer stays on screen, followed by an English notice starting with `Stop hook error:` and the rewritten answer. `error` is Claude Code's label, not a real error.
+- If your prompt contains `中文` or `汉语`, a Chinese answer is not rewritten.
+- If your prompt names a reply language, Claude follows the prompt over the setting.
+- For a prompt that contains only quoted or pasted Chinese, Claude replies in the language of the words you wrote yourself. A prompt with Chinese words mixed into English may also get an English reply.
+- The setting does not apply to work output. For example, if you ask `用中文写注释` (write the comments in Chinese), the comments are in Chinese even when replies are in English.
 
-중국어로 요청했을 때 중국어로 답변을 받으려면 `~/.claude/settings.json`에 다음 내용을 추가합니다.
+To get replies in Chinese when you write in Chinese, add the following to `~/.claude/settings.json`.
 
 ```json
 {
@@ -51,21 +53,21 @@ Claude가 쓰는 텍스트는 교정 블록, 대화 응답, 작업 결과물의 
 }
 ```
 
-## 학습 수준
+## Learning level
 
-`CHINESE_PROOFREAD_LEVEL`은 무엇을 고칠지와 설명을 얼마나 자세히 쓸지를 정합니다.
+`CHINESE_PROOFREAD_LEVEL` decides what gets fixed and how detailed the explanations are.
 
-| 값 | 고치는 범위 | 설명 |
+| Value | What gets fixed | Explanations |
 |---|---|---|
-| `beginner` | `intermediate`와 같습니다. | 고친 이유마다 한 줄을 쓰되, 문법 항목의 이름과 짧은 예를 덧붙입니다. |
-| `intermediate` (기본값) | 틀렸거나 원어민이 어색하게 느끼는 표현만 고칩니다. | 고친 이유마다 한 줄로 짧게 씁니다. |
-| `advanced` | `intermediate`의 범위에 더해, 문법이 맞더라도 한 문장 안에서 어조나 격식이 어긋나는 부분을 고칩니다. | 고친 이유마다 한 줄로 짧게 쓰고, 고치지 않은 부분에 관한 줄은 쓰지 않습니다. |
+| `beginner` | Same as `intermediate`. | One line per reason, with the name of the grammar point and a short example. |
+| `intermediate` (default) | Only expressions that are wrong or that a native speaker would find awkward. | One short line per reason. |
+| `advanced` | Everything `intermediate` fixes, plus tone or formality that clashes within a sentence even when the grammar is correct. | One short line per reason, and no lines about parts left unchanged. |
 
-- 병음은 모든 수준에서 설명에 나오는 단어에 붙입니다.
-- `advanced`에서도 문장 전체의 어조는 유지합니다. 예를 들어 구어체로 쓴 문장은 문어체로 바꾸지 않고, `麻烦您…搞一下`처럼 한 문장 안에서 어조가 어긋나는 부분만 문장의 나머지에 맞춥니다. 더 자연스럽거나 간결한 다른 표현이 있다는 이유만으로는 고치지 않습니다.
-- 그 밖의 값을 넣으면 `intermediate`로 동작합니다. HSK 급수는 받지 않습니다.
+- Every level adds Pinyin to the words in the explanations.
+- `advanced` keeps the tone of the whole sentence. For example, it does not turn a colloquial sentence into a written one. It only matches a clashing part, like `麻烦您…搞一下`, to the rest of the sentence. It does not fix something only because a more natural or shorter expression exists.
+- Any other value works as `intermediate`. HSK levels are not accepted.
 
-예를 들어 고급 수준으로 교정을 받으려면 `~/.claude/settings.json`에 다음 내용을 추가합니다.
+For example, to get corrections at the advanced level, add the following to `~/.claude/settings.json`.
 
 ```json
 {
@@ -75,35 +77,35 @@ Claude가 쓰는 텍스트는 교정 블록, 대화 응답, 작업 결과물의 
 }
 ```
 
-## 교정 기준 지역
+## Regional standard
 
-`CHINESE_PROOFREAD_REGION`은 어느 지역의 중국어를 기준으로 교정할지 정합니다.
+`CHINESE_PROOFREAD_REGION` decides which region's Chinese the corrections follow.
 
-| 값 | 어휘 | 글자 형태 | 발음 |
+| Value | Vocabulary | Character forms | Pronunciation |
 |---|---|---|---|
-| `mainland` (기본값) | 대륙에서 쓰는 어휘를 기준으로 고칩니다. | 사용자가 쓴 간체자나 번체자를 그대로 둡니다. | 대륙의 발음을 씁니다. |
-| `taiwan` | 대륙의 어휘(예: `软件`, `视频`, `默认`)를 대만의 어휘(`軟體`, `影片`, `預設`)로 고칩니다. | 간체자로 쓴 부분은 모두 번체자로 고칩니다. | 대만 교육부의 《重編國語辭典修訂本》에 실린 발음을 씁니다. |
+| `mainland` (default) | Corrects toward mainland vocabulary. | Keeps the simplified or traditional characters you wrote. | Uses mainland pronunciation. |
+| `taiwan` | Changes mainland words (for example `软件`, `视频`, `默认`) to Taiwanese ones (`軟體`, `影片`, `預設`). | Changes every simplified character to traditional. | Uses the pronunciation in the Taiwan Ministry of Education's 《重編國語辭典修訂本》. |
 
-- `taiwan`에서는 다른 오류 없이 글자 형태만 간체자인 문장에도 교정 블록이 나옵니다. 간체자를 번체자로 바꾼 부분은 바꾼 글자를 나열하지 않고 설명 한 줄로 묶습니다.
-- `taiwan`에서도 대만에서 두 형태를 모두 쓰는 글자(예: `台`와 `臺`)는 사용자가 쓴 형태를 유지합니다.
-- 교정할 때 사전을 조회하지는 않습니다. 교정 지침에 발음 기준을 적어 두었을 뿐이므로, 모델이 대륙의 발음을 쓰는 경우가 있을 수 있습니다.
-- 그 밖의 값을 넣으면 `mainland`로 동작합니다.
+- With `taiwan`, a proofreading block appears even for a sentence whose only problem is simplified characters. The change from simplified to traditional is summarized in one explanation line instead of listing each character.
+- With `taiwan`, characters that have two forms in common use in Taiwan (for example `台` and `臺`) keep the form you wrote.
+- No dictionary is looked up during proofreading. The pronunciation standard is only written in the proofreading rules, so the model may sometimes use mainland pronunciation.
+- Any other value works as `mainland`.
 
-## 발음 표기
+## Pronunciation notation
 
-`CHINESE_PROOFREAD_PHONETIC`은 설명에 나오는 중국어 단어 뒤에 붙이는 발음을 어떤 문자로 적을지 정합니다. 어떤 발음을 적을지는 [교정 기준 지역](#교정-기준-지역)을 따릅니다.
+`CHINESE_PROOFREAD_PHONETIC` decides the script used for the pronunciation after each Chinese word in the explanations. Which pronunciation is written follows the [Regional standard](#regional-standard).
 
-| 값 | 표기 | 예 |
+| Value | Notation | Example |
 |---|---|---|
-| `pinyin` (기본값) | 성조 부호를 쓴 한어병음 | `运行得更快(yùnxíng de gèng kuài)` |
-| `zhuyin` | 주음부호 | `运行得更快(ㄩㄣˋ ㄒㄧㄥˊ ˙ㄉㄜ ㄍㄥˋ ㄎㄨㄞˋ)` |
+| `pinyin` (default) | Hanyu Pinyin with tone marks | `运行得更快(yùnxíng de gèng kuài)` |
+| `zhuyin` | Zhuyin | `运行得更快(ㄩㄣˋ ㄒㄧㄥˊ ˙ㄉㄜ ㄍㄥˋ ㄎㄨㄞˋ)` |
 
-- 교정 모델은 항상 병음을 쓰고, `zhuyin`이면 교정 프로세스가 병음을 주음부호로 바꿉니다. 그래서 이 설정은 교정 결과나 비용에 영향을 주지 않습니다.
-- 주음부호는 음절마다 띄어 쓰므로, 병음처럼 단어 단위로 띄어 쓰지 않습니다.
-- 괄호 안에서 병음이 아닌 부분(예: 식별자, 영어 단어, 뜻풀이)은 그대로 둡니다.
-- 지역 설정과 따로 정할 수 있으므로 `mainland`에서도 주음부호를 쓸 수 있습니다. 그 밖의 값을 넣으면 `pinyin`으로 동작합니다.
+- The proofreading model always writes Pinyin, and with `zhuyin` the proofreading process converts it to Zhuyin. So this setting does not change the corrections or the cost.
+- Zhuyin separates every syllable with a space, unlike Pinyin, which separates words.
+- Parts inside the parentheses that are not Pinyin (for example identifiers, English words, or glosses) stay as they are.
+- It is independent of the region, so you can use Zhuyin with `mainland`. Any other value works as `pinyin`.
 
-예를 들어 대만 기준으로 교정하고 주음부호로 발음을 받으려면 `~/.claude/settings.json`에 다음 내용을 추가합니다.
+For example, to follow the Taiwanese standard and get the pronunciation in Zhuyin, add the following to `~/.claude/settings.json`.
 
 ```json
 {
@@ -114,14 +116,22 @@ Claude가 쓰는 텍스트는 교정 블록, 대화 응답, 작업 결과물의 
 }
 ```
 
-## 켜고 끄기의 세부 동작
+## Changing the explanation language
 
-- `/chinese-proofread:toggle`로 바꾼 상태는 `~/.claude/chinese-proofread/state.json`에 저장되므로, Claude Code를 다시 시작해도 유지됩니다.
-- 이 명령은 사용자가 직접 입력할 때만 실행됩니다. Claude가 스스로 판단하여 기능을 끄거나 켜지는 않습니다.
+- The explanation language comes from `CHINESE_PROOFREAD_LANG`, then the language saved with `/chinese-proofread:language`, then the default, `English`. If you set the environment variable, the command does not change the behavior, and its output says that the environment variable takes priority.
+- The language saved with `/chinese-proofread:language` is written to `~/.claude/chinese-proofread/state.json`. It applies from your next input with no restart and stays after a restart.
+- A language name may contain only letters, spaces, and hyphens, up to 30 characters. The first letter is saved in upper case (for example `korean` → `Korean`).
+- `CHINESE_PROOFREAD_LEVEL`, `CHINESE_PROOFREAD_REGION`, and `CHINESE_PROOFREAD_PHONETIC` are read in the same order. No command saves them to `state.json` yet, so set them as environment variables.
+- The command runs only when you type it yourself.
 
-### 특정 프로젝트에서 항상 끄기
+## Turning proofreading on and off
 
-중국어 문서를 다루는 저장소처럼 특정 프로젝트에서는 교정 기능을 항상 끄고 싶다면, 그 프로젝트의 `.claude/settings.json`에 다음 내용을 추가합니다.
+- The state you set with `/chinese-proofread:toggle` is saved in `~/.claude/chinese-proofread/state.json`, so it stays after you restart Claude Code.
+- The command runs only when you type it yourself. Claude does not turn proofreading on or off on its own.
+
+### Always off in a project
+
+To keep proofreading off in one project, such as a repository of Chinese documents, add the following to that project's `.claude/settings.json`.
 
 ```json
 {
@@ -131,61 +141,64 @@ Claude가 쓰는 텍스트는 교정 블록, 대화 응답, 작업 결과물의 
 }
 ```
 
-- 이 환경 변수를 설정하면 `/chinese-proofread:toggle on`으로 켜 둔 상태와 관계없이 기능이 꺼집니다. `status`를 실행하면 환경 변수 때문에 꺼져 있다는 사실도 함께 알려 줍니다.
-- 모든 프로젝트에서 항상 끄려면 같은 내용을 `~/.claude/settings.json`에 추가합니다. 다만 잠시 끄는 용도라면 환경 변수보다 `/chinese-proofread:toggle off`가 더 편리합니다.
+- With this variable set, proofreading is off even if you turned it on with `/chinese-proofread:toggle on`. `status` also tells you that the environment variable turned it off.
+- To keep it off in every project, add the same lines to `~/.claude/settings.json`. To turn it off for a while, `/chinese-proofread:toggle off` is easier than the environment variable.
 
-## 교정 이력
+## Proofreading history
 
-고칠 부분이 있었던 교정 결과는 `~/.claude/chinese-proofread/history/` 폴더의 월별 파일(`2026-11.jsonl`)에 한 줄씩 쌓입니다. 달은 `time`과 같은 현지 시각을 기준으로 정합니다. 이 파일은 프로젝트와 세션을 구분하지 않으며, 저장소 안에는 생기지 않습니다.
+Results that had something to fix are added one per line to monthly files (`2026-11.jsonl`) in `~/.claude/chinese-proofread/history/`. The month follows the same local time as `time`. The files do not separate projects or sessions and are never created inside a repository.
 
 ```json
-{"v": 1, "time": "2026-11-01T12:34:56+09:00", "lang": "Korean", "block": "📝 中文校对\n原文: 让他更快\n修正: 让它更快\n설명:\n- 사물을 가리킬 때는 它(tā)를 씁니다.\n---"}
+{"v": 1, "time": "2026-11-01T12:34:56+09:00", "lang": "English", "block": "📝 中文校对\n原文: 让他更快\n修正: 让它更快\nExplanation:\n- Use 它(tā) instead of 他(tā) to refer to a thing.\n---"}
 ```
 
-| 필드 | 설명 |
+| Field | Description |
 |---|---|
-| `v` | 기록 형식의 버전입니다. |
-| `time` | 교정이 끝난 시각입니다. |
-| `lang` | 교정 설명에 사용한 언어입니다. |
-| `block` | 화면에 표시하는 교정 블록의 내용입니다. |
+| `v` | Version of the record format. |
+| `time` | When the proofreading finished. |
+| `lang` | Language of the explanations. |
+| `block` | The proofreading block shown on screen. |
 
-- `✅` 줄과 교정 실패는 기록하지 않습니다.
-- 프롬프트 전체는 기록하지 않습니다. 다만 `原文` 줄에는 사용자가 쓴 문장이 그대로 들어갑니다.
-- 파일은 자동으로 지워지지 않고 삭제하기 전까지 계속 남습니다. 오래된 기록을 지우려면 해당하는 달의 파일을 삭제하고, 기록을 모두 지우려면 `history` 폴더를 삭제합니다.
-- 기록하지 못해도 교정 결과는 그대로 표시합니다.
+- `✅` lines and failed proofreading are not recorded.
+- The full prompt is not recorded. The `原文` line, however, contains the sentence you wrote as it is.
+- The files are never deleted automatically. To remove old records, delete the file for that month. To remove all of them, delete the `history` folder.
+- If recording fails, the result is still shown.
 
-### 교정 이력 요약하기
+### Summarizing the history
 
-`/chinese-proofread:history [일수|all]`은 이력의 설명 줄을 읽어 다음 내용을 보여 줍니다. 인자를 생략하면 최근 7일을 읽습니다.
+`/chinese-proofread:history [days|all]` reads the explanation lines of the history and shows the following. Without an argument it reads the last 7 days.
 
-- 기간, 교정 횟수, 지적 건수: 설명 한 줄을 지적 한 건으로 셉니다.
-- 유형별 건수: 다른 언어로 대체, 어휘 선택, 문장 구조, 문장부호, 오타로 나눕니다.
-- 자주 틀린 패턴: 어휘 선택과 문장 구조에서 같은 원인으로 묶이는 패턴을 최대 세 개 보여 줍니다.
-- 익혀 둘 표현: 영어나 한국어로 대신 쓴 단어의 중국어 표현을 최대 열 개 보여 줍니다.
+- The period, the number of proofreadings, and the number of points: each explanation line counts as one point.
+- Points by type: another language used in place of Chinese, word choice, sentence structure, punctuation, and typos.
+- Frequent patterns: up to three patterns in word choice and sentence structure that share a cause.
+- Expressions to learn: up to ten Chinese expressions for words you wrote in English or Korean.
 
-요약에는 다음과 같은 제약이 있습니다.
+The summary has these limits.
 
-- 요약은 현재 대화의 모델이 만들므로 토큰을 사용하고, 읽은 설명 줄이 대화에 남습니다. 최근 교정 기록을 최대 24,000바이트까지 읽으며, 보통 40~50회분에 해당합니다. 기간 안의 기록이 더 많으면 몇 회를 기준으로 삼았는지 알려 줍니다.
-- 교정 횟수와 지적 건수는 스크립트가 세지만, 유형별 건수와 패턴은 모델이 분류하므로 실행할 때마다 조금씩 달라질 수 있습니다. 따라서 건수가 달라졌다고 해서 실력이 달라졌다고 볼 수는 없습니다.
-- 이력은 개발 지시를 쓰면서 쌓이므로, 요약에는 개발 용어와 업무 표현이 많이 나타납니다.
+- The model of the current conversation writes the summary, so it uses tokens, and the explanation lines it reads stay in the conversation. It reads up to 24,000 bytes of the most recent records, usually 40 to 50 proofreadings. If the period has more, it tells you how many it used.
+- A script counts the proofreadings and points, but the model sorts the types and patterns, so they can differ a little from run to run. A change in the counts does not mean your Chinese changed.
+- The summary is written in the reply language. The model also translates the type names into that language, so they may differ slightly from the names above.
+- Records from before you changed the explanation language are read too. Chinese expressions and Pinyin are shown as recorded, and the rest of the explanation is translated into the reply language. The original word you wrote in place of Chinese is shown in the language of the record.
+- The history builds up from development prompts, so the summary is full of development terms and work expressions.
 
-## 교정을 실행하지 못할 때
+## When proofreading cannot run
 
-- `python3`은 Python 3.9와 3.14에서 테스트합니다. `python3`이 없으면 교정이 동작하지 않고, 입력할 때와 답변이 끝날 때 `python3: not found` 훅 오류가 표시됩니다. 요청한 작업은 그대로 진행됩니다.
-- 교정은 훅이 실행하는 `claude -p`로 진행합니다. 교정을 실행하지 못하면 작업은 그대로 진행하고, `⚠️ 中文校对: proofreading failed (...)` 줄로 실패 이유를 알려 줍니다.
+- `python3` is tested on Python 3.9 and 3.14. Without `python3`, proofreading does not work and a `python3: not found` hook error appears when you send a prompt and when a reply ends. The work you asked for goes on as usual.
+- Proofreading runs through `claude -p`, started by the hook. If it cannot run, the work goes on and a `⚠️ 中文校对: proofreading failed (...)` line gives the reason.
 
-## 그 밖의 한계
+## Other limitations
 
-자주 겪을 수 있는 한계는 [README의 알아 둘 점](../README.md#알아-둘-점)에서 설명합니다. 이 절에서는 나머지 한계를 설명합니다.
+The [Good to know section of the README](../README.md#good-to-know) lists the limitations you are most likely to meet. This section covers the rest.
 
-### 판별과 교정
+### Detection and proofreading
 
-- 한글 없이 한자만으로 쓴 일본어 문장은 중국어로 판별될 수 있습니다.
-- 직접 쓴 중국어인지 인용한 중국어인지는 교정 에이전트가 판단하며, 판단이 틀리면 인용한 중국어를 교정하거나 직접 쓴 단어를 놓칠 수 있습니다.
-- 교정 설명의 내용은 평가로 검증하지 않았으므로, 틀린 설명이 나올 수 있습니다. 정규식 채점자는 형식만 확인합니다.
+- A Japanese sentence written only in kanji, with no kana, may be detected as Chinese.
+- The proofreading agent decides whether Chinese was written by you or quoted. When it is wrong, it may proofread quoted Chinese or miss a word you wrote.
+- The content of the explanations is not verified by the evaluation, so an explanation can be wrong. The regular expression graders check only the format.
 
-### 언어
+### Language
 
-- `CHINESE_PROOFREAD_LANG`을 한국어나 영어가 아닌 언어로 설정하면 설명에 한국어가 남을 수 있습니다. 교정 규칙이 한국어로 되어 있어 모델이 그 문장을 따라 쓰는 것으로 보입니다. `function`처럼 영어 단어를 섞은 문장에서 일본어는 10회 모두, 프랑스어는 6회 중 4회 한글이 남았습니다.
-- 대화 응답의 언어는 Claude가 지시를 따르는 데 의존하며, 플러그인은 최종 답변이 대부분 중국어일 때만 한 번 다시 쓰게 합니다. 따라서 Claude가 중국어로 먼저 답한 내용은 화면에 남고, 다시 쓰는 동안 답변 1회분의 사용량이 더 듭니다. 작업 중의 진행 상황은 다시 쓰지 않습니다.
-- `中文`이나 `汉语`를 쓰지 않고 중국어 문구를 써 달라고 요청하면(예: `帮我写一句生日祝福的话`), 답변이 지정한 언어로 다시 쓰입니다. 처음 쓴 중국어 문구는 화면에 남습니다.
+- The plugin, not the model, adds the label above the explanations and the text of the `✅` line. They exist only in Korean (`설명:`, `자연스럽습니다.`) and English (`Explanation:`, `Looks natural.`). With `CHINESE_PROOFREAD_LANG` set to another language, there is no label and the `✅` line is just `📝 中文校对: ✅`. The explanations follow the English examples, written in the language you set.
+- With an explanation language other than Korean or English, some Korean may remain in the explanations. The proofreading rules are written in Korean, and the model seems to copy their sentences. Measured before the examples were split by language, Hangul remained in all 10 runs in Japanese and in 4 of 6 runs in French for a sentence with an English word such as `function`. These languages were not measured again after the split.
+- The reply language depends on Claude following the instruction. The plugin has Claude rewrite only a final answer that is mostly Chinese, once. So anything Claude first wrote in Chinese stays on screen, and the rewrite costs one more reply. Progress messages during the work are not rewritten.
+- If you ask for Chinese text without writing `中文` or `汉语` (for example `帮我写一句生日祝福的话`, write me a birthday wish), the answer is rewritten in your language. The first Chinese text stays on screen.
