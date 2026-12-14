@@ -89,8 +89,10 @@ class FilesTest(unittest.TestCase):
         self.assertEqual(history.read_records(None), ([], 0))
 
     def test_filters_by_time_inside_a_file(self):
+        # The file must be the month of the newer record, or month_files()
+        # skips it once the test runs in a later month.
         self.write(
-            "2026-11.jsonl",
+            ago(days=6).strftime("%Y-%m") + ".jsonl",
             record(ago(days=8), "old"),
             record(ago(days=6), "new"),
         )
