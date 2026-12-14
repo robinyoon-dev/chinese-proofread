@@ -1,6 +1,24 @@
 # 설계와 평가
 
-이 문서는 chinese-proofread의 지금 구조를 기준으로 주요 설계 결정과 평가 결과를 요약합니다. 설치 방법과 사용법은 [README](../README.md)에서 설명합니다.
+## Summary (English)
+
+This document summarizes the main design decisions and evaluation results of chinese-proofread. The rest of the document, below this summary, is in Korean. See the [README](../README.md) for installation and use.
+
+- **Detection is code, proofreading is a model.** A hook decides with fixed rules whether a prompt contains Chinese, so detection costs no tokens and always gives the same result. A separate `claude -p` process (Sonnet) proofreads the sentence, because telling a sentence you wrote from a pasted log needs context.
+- **The hook detects broadly, and the proofreading agent filters.** The hook reacts to almost any input with Chinese characters, and the agent decides what to proofread. Detection settings were chosen with a condition for each category of input, not one overall false positive rate: the first rule, "false positive rate under 10%", missed Chinese sentences with English words such as `跑local server.`.
+- **Proofreading runs alongside the work.** At first a `PreToolUse` hook blocked tool calls until a proofreading block appeared, but this failed in interactive sessions because the current response is not written to the transcript while a hook runs. Moving proofreading out of the main model removed the cases where the model skipped it, at the cost of no longer guaranteeing that the result appears before the work.
+- **The rules stay in Korean, and the examples are split by explanation language.** Translating the rules to English made some Korean explanations come out in Chinese. Keeping the rules in Korean and adding examples written in the explanation language fixed the Korean mixed into English explanations that the English baseline showed.
+
+Evaluation results, graded with regular expressions (the content of the explanations was not verified):
+
+- **Detection**: on a held-out set of 37 sentences, recall 1.000 (27/27) and false positive rate 0.500 (5/10). The set deliberately contains many hard sentences, and all five false positives are quoted or pasted Chinese that the proofreading agent then filters.
+- **Proofreading**: 40 cases run three times each at the `intermediate` level. Errors caught were 45/45 with both Korean and English explanations. No unneeded correction was made in 147/148 runs with Korean explanations and 142/144 with English explanations.
+- **Work**: on the same cases the main model completed the task in 117/117 runs with both Sonnet and Opus, and never wrote a proofreading block itself.
+- **Interactive sessions**: in 51 runs of 17 scenarios, the number and timing of proofreading blocks always matched the expectation. Replies with the default English setting were in English in 12/12 runs, and the plugin's skills replied in the set language in 18/18 runs with English and 14/14 with Korean.
+
+---
+
+이 문서는 chinese-proofread의 지금 구조를 기준으로 주요 설계 결정과 평가 결과를 요약합니다. 설치 방법과 사용법은 [README](../README.ko.md)에서 설명합니다.
 
 이 플러그인은 결과가 항상 같아야 하는 판별은 코드로 처리하고, 문맥을 이해해야 하는 교정은 별도의 모델에 맡깁니다. 판별, 교정, 작업은 서로 다른 방법으로 평가했습니다.
 
@@ -38,6 +56,8 @@
 ### 교정 품질
 
 케이스 40개를 3회씩 실행하고 정규식 채점자로 채점했습니다. 교정 프로세스(Sonnet)의 오류 검출은 45/45, 형식 준수는 349/351, 과잉 교정 없음은 144/144였습니다. Haiku는 오류 검출이 37/45여서 쓰지 않았습니다. 세부 수치는 [평가 결과의 병렬 교정 절](eval-results.md#18-병렬-교정)에 있습니다.
+
+설명 언어별로 예시를 나눈 뒤 같은 세트를 `intermediate` 수준에서 다시 실행했을 때, 오류 검출은 한국어 설명과 영어 설명 모두 45/45였습니다. 과잉 교정이 없었던 경우는 한국어 설명에서 147/148, 영어 설명에서 142/144였습니다. 세부 수치는 [평가 결과의 #35 절](eval-results.md#issue-35-교정-지침의-언어와-설명-언어별-예시)에 있습니다.
 
 ### 작업
 
