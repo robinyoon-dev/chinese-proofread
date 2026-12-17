@@ -180,6 +180,12 @@ class CommandTest(unittest.TestCase):
         self.assertIn(f"교정 {count - read}의 설명 0", out)
         self.assertNotIn(f"교정 {count - read - 1}의 설명", out)
 
+    def test_prints_utf8_with_a_windows_code_page(self):
+        # cp949 has neither simplified hanzi nor pinyin tone marks.
+        self.write(record(ago(hours=1), "📝 中文校对\n- 어휘: 这 zhè를 씁니다.\n---"))
+        out = self.run_script(PYTHONIOENCODING="cp949:surrogateescape")
+        self.assertIn("1. 어휘: 这 zhè를 씁니다.", out)
+
     def test_days_argument(self):
         self.write(record(ago(days=20)))
         self.assertIn("Corrections in the period: 0", self.run_script("10"))

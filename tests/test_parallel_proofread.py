@@ -19,6 +19,9 @@ SHOW = os.path.join(HOOKS_DIR, "show_result.py")
 WORKER = os.path.join(HOOKS_DIR, "proofread_worker.py")
 SESSION = "11111111-2222-3333-4444-555555555555"
 BLOCK = "📝 中文校对\n原文: 让他更快\n修正: 让它更快\n---"
+# #55: Windows Python reads and writes pipes in the code page of the
+# locale; Claude Code sends and reads UTF-8.
+WINDOWS_CODE_PAGE = {"PYTHONIOENCODING": "cp949:surrogateescape"}
 
 sys.path.insert(0, HOOKS_DIR)
 import jobs  # noqa: E402
@@ -30,7 +33,8 @@ FAKE_CLAUDE = f"""\
 import json, os, sys, time
 time.sleep(float(os.environ.get("FAKE_SLEEP", "0")))
 with open(os.environ["FAKE_LOG"], "w", encoding="utf-8") as f:
-    json.dump({{"args": sys.argv[1:], "stdin": sys.stdin.read(),
+    json.dump({{"args": sys.argv[1:],
+               "stdin": sys.stdin.buffer.read().decode("utf-8"),
                "internal": os.environ.get("CHINESE_PROOFREAD_INTERNAL")}}, f)
 sys.stdout.buffer.write(os.environ.get("FAKE_OUTPUT", "").encode("utf-8"))
 sys.exit(int(os.environ.get("FAKE_EXIT", "0")))
@@ -387,6 +391,15 @@ class DetectStartsJobTest(Base):
             {"session_id": SESSION, "hook_event_name": "PostToolUse"}))
         self.assertEqual(json.loads(output), {"systemMessage": BLOCK})
 
+    def test_prompt_survives_a_windows_code_page(self):
+        prompt = "今天天气很好，我想学习中文"
+        self.run_script(DETECT, json.dumps(
+            {"prompt": prompt, "session_id": SESSION}, ensure_ascii=False),
+            **WINDOWS_CODE_PAGE)
+        self.wait_for_result()
+        with open(self.log, encoding="utf-8") as f:
+            self.assertIn(prompt, json.load(f)["stdin"])
+
     def test_level_reaches_the_proofreading(self):
         self.submit("帮我重构一下这个函数", CHINESE_PROOFREAD_LEVEL=" Advanced ")
         self.wait_for_result()
@@ -600,6 +613,14 @@ class ShowResultTest(Base):
         self.assertIn("reason", self.stop_with_reply(
             "递归就是函数不断调用自己来解决问题。\n\n(In English: Recursion is "
             "when a function calls itself.)"))
+
+    def test_chinese_reply_is_rewritten_with_a_windows_code_page(self):
+        self.write_job(jobs.REPLY_FILE, {"language": "Korean"})
+        output = self.run_script(SHOW, json.dumps({
+            "session_id": SESSION, "hook_event_name": "Stop",
+            "last_assistant_message": "递归就是函数不断调用自己来解决问题。"},
+            ensure_ascii=False), **WINDOWS_CODE_PAGE)
+        self.assertEqual(json.loads(output)["decision"], "block")
 
     def test_other_replies_are_left_alone(self):
         replies = {

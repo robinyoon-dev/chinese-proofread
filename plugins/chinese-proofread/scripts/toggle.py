@@ -39,6 +39,7 @@ def languages():
 
 
 def main():
+    jobs.utf8_stdout()
     args = sys.argv[1:]
     action = args[0].lower() if args else "flip"
     if len(args) > 1 or action not in ("on", "off", "status", "flip"):

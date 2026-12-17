@@ -177,7 +177,9 @@ def main():
         return
 
     try:
-        data = json.load(sys.stdin)
+        # Claude Code sends UTF-8, but on Windows sys.stdin decodes with
+        # the locale's code page (cp949, ...) and garbles the prompt.
+        data = json.load(sys.stdin.buffer)
         prompt = data.get("prompt", "")
     except (ValueError, AttributeError):
         return

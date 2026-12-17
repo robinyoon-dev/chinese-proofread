@@ -101,6 +101,7 @@ def parse_days(args):
 
 
 def main():
+    jobs.utf8_stdout()
     chat_lang = toggle.languages()[1]
     try:
         days = parse_days(sys.argv[1:])

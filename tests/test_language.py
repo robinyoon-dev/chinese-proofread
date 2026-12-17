@@ -73,6 +73,14 @@ class CommandTest(unittest.TestCase):
         self.assertIn("Chat reply language: same as the prompt", out)
         self.assertIn("Chat reply language: Korean", self.run_script("toggle.py", "status"))
 
+    def test_prints_utf8_with_a_windows_code_page(self):
+        # #55: cp949 cannot encode ế or ệ.
+        windows = {"PYTHONIOENCODING": "cp949:surrogateescape"}
+        out = self.run_script("language.py", "Tiếng Việt", **windows)
+        self.assertIn("Explanation language: Tiếng Việt", out)
+        out = self.run_script("toggle.py", "status", **windows)
+        self.assertIn("Explanation language: Tiếng Việt", out)
+
     def test_toggle_keeps_the_language(self):
         self.run_script("language.py", "Korean")
         self.run_script("toggle.py", "off")
