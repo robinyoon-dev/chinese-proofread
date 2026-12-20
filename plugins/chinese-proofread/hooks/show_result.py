@@ -201,7 +201,9 @@ def reply_to_rewrite(folder, data):
 
 def main():
     try:
-        data = json.load(sys.stdin)
+        # Claude Code sends UTF-8, but on Windows sys.stdin decodes with
+        # the locale's code page (cp949, ...) and garbles the reply.
+        data = json.load(sys.stdin.buffer)
         folder = session_dir(data.get("session_id"))
     except (ValueError, AttributeError):
         return

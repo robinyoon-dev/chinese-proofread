@@ -30,6 +30,7 @@ def valid(name):
 
 
 def main():
+    jobs.utf8_stdout()
     name = " ".join(" ".join(sys.argv[1:]).split())
     action = name.lower()
     if action in ("", "status"):

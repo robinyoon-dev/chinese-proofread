@@ -17,6 +17,7 @@ import datetime
 import json
 import os
 import shutil
+import sys
 import time
 import uuid
 
@@ -117,6 +118,13 @@ def region():
 
 def phonetic():
     return setting("phonetic", PHONETICS, DEFAULT_PHONETIC)
+
+
+def utf8_stdout():
+    """Makes print write UTF-8, as Claude Code reads it. On Windows a piped
+    stdout uses the locale's code page (cp949, ...), which cannot encode
+    simplified hanzi or pinyin tone marks."""
+    sys.stdout.reconfigure(encoding="utf-8")
 
 
 def write_json(path, value):
