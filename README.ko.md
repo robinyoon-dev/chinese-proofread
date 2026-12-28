@@ -169,6 +169,19 @@ claude plugin marketplace remove chinese-proofread
 
 그 밖의 한계는 [그 밖의 한계](docs/configuration.ko.md#그-밖의-한계)에서, 교정을 실행하지 못할 때의 표시는 [교정을 실행하지 못할 때](docs/configuration.ko.md#교정을-실행하지-못할-때)에서 설명합니다.
 
+## 데이터와 개인정보
+
+이 플러그인은 사용자의 컴퓨터에서만 실행되며, 따로 운영하는 서버가 없습니다. 사용자의 `claude` 명령을 거치는 경우를 제외하면 어디에도 데이터를 보내지 않습니다.
+
+- **읽는 데이터**: 사용자가 보낸 프롬프트를 읽고, 답변이 끝날 때 최종 답변이 중국어로 쓰였는지 확인하려고 Claude의 최종 답변을 읽습니다. 이전 대화, 사용자의 파일, Claude의 메모리는 읽지 않습니다.
+- **보내는 데이터**: 프롬프트가 중국어로 판별되면 훅이 로그인된 `claude` 명령으로 별도의 `claude -p`를 실행합니다. 이 호출은 Claude Code 세션과 같은 계정으로, 같은 Claude 서비스에 프롬프트를 보냅니다. 이 호출에서는 도구와 MCP 서버를 쓰지 않으며, 세션도 저장하지 않습니다.
+- **대화에 더하는 내용**: 중국어 프롬프트마다 Claude가 중국어를 직접 교정하지 말고 요청을 수행하라는 지시와 답변 언어에 관한 지시를 덧붙입니다. 또한 최종 답변이 중국어로 쓰였으면 한 번 다시 쓰도록 요청합니다. 규칙은 [답변 언어](docs/configuration.ko.md#답변-언어)에서 설명합니다.
+- **저장하는 데이터**: 모두 `~/.claude/chinese-proofread/` 아래에 저장합니다.
+  - `jobs/`: 훅 사이에 프롬프트와 교정 결과를 전달하는 용도로만 보관합니다. 24시간이 지난 폴더는 다음 교정을 시작할 때 삭제합니다. 바로 지우려면 `jobs` 폴더를 삭제하면 됩니다.
+  - `history/`: 고칠 부분이 있었던 교정 결과를 저장하며, 프롬프트는 저장하지 않습니다. `CHINESE_PROOFREAD_HISTORY=0`으로 설정하면 저장하지 않습니다.
+  - `state.json`: 명령으로 바꾼 설정을 저장합니다.
+- 사용 통계를 수집하지 않으며, 다른 서비스에 접속하지 않습니다.
+
 ## 문서
 
 - [설정과 세부 동작](docs/configuration.ko.md): 환경 변수 전체, 답변 언어 규칙, 나머지 한계를 설명합니다.
@@ -176,6 +189,10 @@ claude plugin marketplace remove chinese-proofread
 - [설계와 평가](docs/design-and-evaluation.md): 주요 설계 결정과 평가 결과를 요약했습니다.
 - [설계 결정 기록](docs/design-decisions.md): 결정마다 검토한 대안과 트레이드오프를 기록했습니다.
 - [평가 결과](docs/eval-results.md): 평가마다 날짜, 대상 커밋, 모델, 수치를 기록했습니다.
+
+## 문의
+
+버그 신고와 질문은 [GitHub Issues](https://github.com/robinyoon-dev/chinese-proofread/issues)에 남겨 주세요. 보안 문제를 비공개로 알리는 방법은 [SECURITY.md](SECURITY.md)에서 설명합니다.
 
 ## 라이선스
 
