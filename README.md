@@ -169,6 +169,19 @@ For example, to get corrections at the advanced level and replies in the languag
 
 See [Other limitations](docs/configuration.md#other-limitations) for the rest, and [When proofreading cannot run](docs/configuration.md#when-proofreading-cannot-run) for what you see when it fails.
 
+## Data and privacy
+
+The plugin runs on your computer and has no server of its own. It sends nothing anywhere except through your own `claude` command.
+
+- **What it reads**: the prompt you send, and Claude's final answer at the end of a reply to check whether it is written in Chinese. It does not read the earlier conversation, your files, or Claude's memory.
+- **What it sends**: when a prompt is detected as Chinese, the hook starts a separate `claude -p` with your logged-in `claude` command. That call sends the prompt to the same Claude service as your Claude Code session, under the same account. It runs with no tools, no MCP servers, and no saved session.
+- **What it changes in the conversation**: it adds an instruction to each Chinese prompt that tells Claude to carry out the request without proofreading the Chinese itself, and which language to reply in. It also asks Claude once to rewrite a final answer written in Chinese. See [Reply language](docs/configuration.md#reply-language) for the rules.
+- **What it stores**, all under `~/.claude/chinese-proofread/`:
+  - `jobs/`: the prompt and its result, kept only to pass them between the hooks. Folders older than 24 hours are deleted when the next proofreading starts. To remove them right away, delete the `jobs` folder.
+  - `history/`: corrections that had something to fix, without your prompt. Set `CHINESE_PROOFREAD_HISTORY=0` to turn this off.
+  - `state.json`: the settings you change with the commands.
+- It collects no analytics and contacts no other service.
+
 ## Documentation
 
 - [Configuration and details](docs/configuration.md): all environment variables, the reply language rules, and the remaining limitations.
@@ -177,6 +190,10 @@ See [Other limitations](docs/configuration.md#other-limitations) for the rest, a
   - [Development](docs/development.md): how the plugin works, the rules for detecting Chinese, the repository layout, and how to run the tests.
   - [Design decision log](docs/design-decisions.md): the alternatives and trade-offs considered for each decision.
   - [Evaluation results](docs/eval-results.md): the date, commit, model, and numbers for each evaluation.
+
+## Support
+
+Report bugs and ask questions in [GitHub Issues](https://github.com/robinyoon-dev/chinese-proofread/issues). To report a security problem privately, see [SECURITY.md](SECURITY.md).
 
 ## License
 
