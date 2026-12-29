@@ -3,16 +3,22 @@ name: history
 description: Reads the proofreading history and summarizes frequent mistakes and expressions worth learning. Runs only when the user types the /chinese-proofread:history command.
 disable-model-invocation: true
 argument-hint: "[days|all]"
-allowed-tools: Bash(python3:*)
+allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/history.py" *)
 ---
 
 # Proofreading history summary
 
-Below are the explanation lines taken from the proofreading history.
+The script below prints the explanation lines taken from the proofreading history.
 
-!`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/history.py $ARGUMENTS`
+Run the command below once with the Bash tool, exactly as written. If the user typed an argument after the command (given on the ARGUMENTS line at the end, if any), add it at the end as one argument in single quotes. If there is no argument, run the command as it is.
 
-Read the result and show the user a summary. The file has already been read, so do not call any tools.
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/history.py"
+```
+
+Do not run any other command.
+
+Read the result and show the user a summary. Do not call any more tools after the command.
 
 - Write the whole summary, including the type names and section names below, in the language on the `Chat reply language` line of the result. If that line says `same as the prompt`, use the language the user writes in in this conversation. Do not show this line to the user.
 - If the result shows a usage line, tell the user that the argument can be a number of days or `all`, and that without an argument the last 7 days are read.
